@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCG & IT Network Integration | لوحة المراقبة الذكية</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2e;
+      --border: #1e2d4a;
+      --primary: #38bdf8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container { max-width: 1150px; margin: auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.4rem; color: var(--primary); }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .card .val { font-size: 1.45rem; font-weight: 700; color: var(--text); }
+    .card .sub { font-size: 0.8rem; color: var(--accent); margin-top: 4px; }
+    .main-panel {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 850px) { .main-panel { grid-template-columns: 1fr; } }
+    canvas {
+      width: 100%;
+      height: 240px;
+      background: #070d19;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.active { background: var(--primary); color: #0b1220; font-weight: 700; }
+    .log-box {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      height: 240px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.82rem;
+      direction: ltr;
+      text-align: left;
+      color: #cbd5e1;
+    }
+    .log-line { margin-bottom: 6px; border-bottom: 1px dashed #1e293b; padding-bottom: 4px; }
+    .team {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .team span { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>منظومة دمج تخطيط أصوات القلب (PCG) مع البنية التحتية للشبكات (IT)</h1>
+        <p>محاكاة حية لالتقاط الإشارة الصوتية القلبية ونقلها عبر Medical VLAN وتكامل HL7 FHIR</p>
+      </div>
+      <div class="badge" id="connStatus">● متصل بـ VLAN 120 (TLS 1.3 Active)</div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3>معدل نبضات القلب (BPM)</h3>
+        <div class="val" id="bpmVal">74 BPM</div>
+        <div class="sub" id="soundState">S1 / S2 طبيعي (20 - 150 Hz)</div>
+      </div>
+      <div class="card">
+        <h3>زمن التأخير الشبكي (QoS Latency)</h3>
+        <div class="val" id="latencyVal">11 ms</div>
+        <div class="sub">أولوية عالية DSCP EF (46)</div>
+      </div>
+      <div class="card">
+        <h3>معدل أخذ العينات (Sampling Rate)</h3>
+        <div class="val">4,000 Hz</div>
+        <div class="sub">16-bit PCM | Bandpass Filtered</div>
+      </div>
+      <div class="card">
+        <h3>حالة الحزم والتشفير</h3>
+        <div class="val" id="packetVal">0 Packet Loss</div>
+        <div class="sub">AES-256 + HL7 FHIR JSON</div>
+      </div>
+    </div>
+
+    <div class="main-panel">
+      <div class="card">
+        <h3>مخطط موجة أصوات القلب الفوري (Real-Time PCG Waveform)</h3>
+        <canvas id="pcgCanvas" width="700" height="240"></canvas>
+        <div class="controls">
+          <button class="active" onclick="setMode('normal', this)">نبض طبيعي (Normal S1-S2)</button>
+          <button onclick="setMode('murmur', this)">نفخة قلبية (Systolic Murmur)</button>
+          <button onclick="setMode('arrhythmia', this)">تسارع واضطراب (Tachycardia)</button>
+          <button onclick="toggleStream()" id="pauseBtn">إيقاف البث مؤقتاً</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>سجل حزم الشبكة (IT Telemetry Log)</h3>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </div>
+
+    <div class="team">
+      <div><strong>إعداد فريق البحث:</strong> <span>Jaafar Saif</span> • <span>Fatima Muhammad</span> • <span>Zahra Faiq</span> • <span>Ghadeer Aqeel</span></div>
+      <div>قسم الشبكات وتكنولوجيا المعلومات (IT) × هندسة الطب الحياتي</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('pcgCanvas');
+    const ctx = canvas.getContext('2d');
+    const logBox = document.getElementById('logBox');
+
+    let mode = 'normal';
+    let running = true;
+    let phase = 0;
+    let seq = 1040;
+    const points = new Array(350).fill(0);
+
+    function setMode(newMode, btn) {
+      mode = newMode;
+      document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const bpmEl = document.getElementById('bpmVal');
+      const stateEl = document.getElementById('soundState');
+      if (mode === 'normal') {
+        bpmEl.textContent = '74 BPM';
+        stateEl.textContent = 'S1 / S2 طبيعي (20 - 150 Hz)';
+        stateEl.style.color = '#10b981';
+      } else if (mode === 'murmur') {
+        bpmEl.textContent = '86 BPM';
+        stateEl.textContent = 'تنبيه: ترددات عالية بين S1 و S2';
+        stateEl.style.color = '#f59e0b';
+      } else {
+        bpmEl.textContent = '128 BPM';
+        stateEl.textContent = 'تحذير: تسارع نبض غير منتظم';
+        stateEl.style.color = '#ef4444';
+      }
+    }
+
+    function toggleStream() {
+      running = !running;
+      document.getElementById('pauseBtn').textContent = running ? 'إيقاف البث مؤقتاً' : 'استئناف البث';
+      document.getElementById('connStatus').textContent = running
+        ? '● متصل بـ VLAN 120 (TLS 1.3 Active)'
+        : '❚❚ البث متوقف مؤقتاً (Standby)';
+    }
+
+    function generateSample(t) {
+      const speed = mode === 'arrhythmia' ? 1.75 : 1.0;
+      const cycle = (t * speed) % 100;
+      let val = (Math.random() - 0.5) * 2; // ضوضاء خلفية طفيفة
+
+      // الصوت الأول S1 (Lub)
+      if (cycle > 10 && cycle < 22) {
+        val += Math.sin(cycle * 2.4) * Math.exp(-Math.pow(cycle - 16, 2) / 12) * 75;
+      }
+      // نفخة قلبية في حال اختيار Murmur
+      if (mode === 'murmur' && cycle >= 22 && cycle <= 42) {
+        val += (Math.random() - 0.5) * 34;
+      }
+      // الصوت الثاني S2 (Dub)
+      if (cycle > 43 && cycle < 53) {
+        val += Math.sin(cycle * 3.1) * Math.exp(-Math.pow(cycle - 48, 2) / 8) * 55;
+      }
+      return val;
+    }
+
+    function draw() {
+      if (running) {
+        phase += 1.2;
+        points.push(generateSample(phase));
+        points.shift();
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // رسم الشبكة الخلفية
+      ctx.strokeStyle = '#132038';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 35) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 30) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // رسم موجة PCG
+      ctx.beginPath();
+      ctx.strokeStyle = mode === 'normal' ? '#38bdf8' : (mode === 'murmur' ? '#f59e0b' : '#ef4444');
+      ctx.lineWidth = 2.2;
+      const step = canvas.width / points.length;
+      const midY = canvas.height / 2;
+
+      points.forEach((p, i) => {
+        const x = i * step;
+        const y = midY - p;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    // محاكاة إرسال الحزم الشبكية كل 1.5 ثانية
+    setInterval(() => {
+      if (!running) return;
+      seq++;
+      const lat = Math.floor(8 + Math.random() * 7);
+      document.getElementById('latencyVal').textContent = lat + ' ms';
+
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      const statusTag = mode === 'normal' ? 'OK' : 'ALERT';
+      line.textContent = `[PKT #${seq}] VLAN:120 -> FHIR-SRV | ${lat}ms | TLS1.3 | ${statusTag}`;
+      logBox.prepend(line);
+      if (logBox.children.length > 20) logBox.removeChild(logBox.lastChild);
+    }, 1500);
+
+    draw();
+  </script>
+</body>
+</html>
