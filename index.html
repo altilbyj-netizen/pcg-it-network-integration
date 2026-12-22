@@ -3,298 +3,858 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PCG & IT Network Integration | لوحة المراقبة الذكية</title>
+  <title>دمج تخطيط أصوات القلب (PCG) مع البنية التحتية لشبكات IT | مشروع بحثي متكامل</title>
+  <meta name="description" content="منصة تفاعلية وتقرير علمي شامل حول دمج تخطيط أصوات القلب (Phonocardiography - PCG) مع شبكات تكنولوجيا المعلومات (IoMT, Medical VLANs, QoS, HL7 FHIR, TLS 1.3). إعداد: جعفر سيف، فاطمة محمد، زهراء فائق، غدير عقيل." />
+  <meta name="keywords" content="PCG, Phonocardiography, IT Network Infrastructure, IoMT, VLAN, QoS, HL7 FHIR, جامعة بابل, تكنولوجيا المعلومات, الشبكات, Jaafar Saif" />
+  <meta name="author" content="Jaafar Saif, Fatima Muhammad, Zahra Faiq, Ghadeer Aqeel" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://altilbyj-netizen.github.io/pcg-it-network-integration/" />
+  <meta property="og:title" content="Integration of Phonocardiography (PCG) with IT Network Infrastructure" />
+  <meta property="og:description" content="لوحة محاكاة تفاعلية وتقرير تقني متكامل لنقل وتحليل إشارات أصوات القلب عبر شبكات المستشفيات الذكية." />
+  <meta property="og:type" content="website" />
+
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #121b2e;
-      --border: #1e2d4a;
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162038;
+      --border: #1e293b;
       --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.25);
       --accent: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --text: #f1f5f9;
+      --purple: #a855f7;
+      --text: #f8fafc;
       --muted: #94a3b8;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #0f1e3a 0%, var(--bg) 45%);
       color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: auto;
       padding: 20px;
     }
-    .container { max-width: 1150px; margin: auto; }
-    header {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.85));
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 24px;
+      border-radius: 18px;
+      padding: 24px 28px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 300px;
+      height: 300px;
+      background: var(--primary-glow);
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 15px;
-      margin-bottom: 20px;
     }
-    header h1 { margin: 0 0 6px; font-size: 1.4rem; color: var(--primary); }
-    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .badge {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--accent);
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.4);
-      padding: 6px 12px;
+      color: var(--accent);
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 1.4s infinite;
     }
-    .card {
-      background: var(--card);
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
     }
-    .card h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); font-weight: 500; }
-    .card .val { font-size: 1.45rem; font-weight: 700; color: var(--text); }
-    .card .sub { font-size: 0.8rem; color: var(--accent); margin-top: 4px; }
-    .main-panel {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 850px) { .main-panel { grid-template-columns: 1fr; } }
-    canvas {
-      width: 100%;
-      height: 240px;
-      background: #070d19;
+
+    .tab-btn {
+      flex: 1;
+      min-width: 160px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 11px 16px;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .tab-content.active {
       display: block;
     }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: #334155;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .card-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    /* Dashboard Main Layout */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 2.1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    canvas {
+      width: 100%;
+      height: 260px;
+      background: #04070e;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      display: block;
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
-    button {
-      background: #1e293b;
+
+    .btn {
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
+      font-weight: 600;
       transition: 0.2s;
     }
-    button:hover { border-color: var(--primary); }
-    button.active { background: var(--primary); color: #0b1220; font-weight: 700; }
+
+    .btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); color: #070b14; border-color: var(--primary); }
+    .btn-audio.on { background: var(--accent); color: #070b14; border-color: var(--accent); }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
+
     .log-box {
-      background: #070d19;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      height: 240px;
-      overflow-y: auto;
-      font-family: monospace;
-      font-size: 0.82rem;
-      direction: ltr;
-      text-align: left;
-      color: #cbd5e1;
-    }
-    .log-line { margin-bottom: 6px; border-bottom: 1px dashed #1e293b; padding-bottom: 4px; }
-    .team {
-      margin-top: 20px;
-      background: var(--card);
+      background: #04070e;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      padding: 12px;
+      height: 260px;
+      overflow-y: auto;
+      font-family: "Consolas", monospace;
+      font-size: 0.8rem;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .log-entry {
+      padding: 5px 0;
+      border-bottom: 1px dashed #1e293b;
+      color: #cbd5e1;
+    }
+
+    .log-ok { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-err { color: #f87171; }
+
+    /* Interactive Topology */
+    .topo-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .node-box {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .node-box:hover, .node-box.selected {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.15);
+    }
+
+    .node-icon { font-size: 2rem; margin-bottom: 8px; }
+    .node-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .node-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .node-detail-panel {
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    /* Report Styling */
+    .report-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .report-section h2 {
+      color: var(--primary);
+      margin-top: 0;
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .report-section h3 {
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      margin-top: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
       font-size: 0.9rem;
     }
-    .team span { color: var(--primary); font-weight: 600; }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      text-align: right;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    /* Team Cards */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .nav-tabs, .controls, footer { display: none !important; }
+      .tab-content { display: block !important; }
+      .card, .report-section { border: 1px solid #ccc; background: #fff; color: #000; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div>
-        <h1>منظومة دمج تخطيط أصوات القلب (PCG) مع البنية التحتية للشبكات (IT)</h1>
-        <p>محاكاة حية لالتقاط الإشارة الصوتية القلبية ونقلها عبر Medical VLAN وتكامل HL7 FHIR</p>
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>دمج تخطيط أصوات القلب (PCG) مع البنية التحتية لشبكات IT</h1>
+          <p>Integration of Phonocardiography (PCG) with IT Network Infrastructure &amp; IoMT Telemetry</p>
+        </div>
+        <div class="status-pill" id="globalStatus">
+          <span class="pulse-dot"></span>
+          <span>Medical VLAN 120 | TLS 1.3 &amp; HL7 FHIR Active</span>
+        </div>
       </div>
-      <div class="badge" id="connStatus">● متصل بـ VLAN 120 (TLS 1.3 Active)</div>
     </header>
 
-    <div class="grid">
-      <div class="card">
-        <h3>معدل نبضات القلب (BPM)</h3>
-        <div class="val" id="bpmVal">74 BPM</div>
-        <div class="sub" id="soundState">S1 / S2 طبيعي (20 - 150 Hz)</div>
-      </div>
-      <div class="card">
-        <h3>زمن التأخير الشبكي (QoS Latency)</h3>
-        <div class="val" id="latencyVal">11 ms</div>
-        <div class="sub">أولوية عالية DSCP EF (46)</div>
-      </div>
-      <div class="card">
-        <h3>معدل أخذ العينات (Sampling Rate)</h3>
-        <div class="val">4,000 Hz</div>
-        <div class="sub">16-bit PCM | Bandpass Filtered</div>
-      </div>
-      <div class="card">
-        <h3>حالة الحزم والتشفير</h3>
-        <div class="val" id="packetVal">0 Packet Loss</div>
-        <div class="sub">AES-256 + HL7 FHIR JSON</div>
-      </div>
-    </div>
+    <!-- Navigation -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📡 لوحة المحاكاة الحية (PCG Live)</button>
+      <button class="tab-btn" onclick="switchTab('topology', this)">🌐 معمارية الشبكة التفاعلية</button>
+      <button class="tab-btn" onclick="switchTab('report', this)">📄 التقرير العلمي الكامل</button>
+      <button class="tab-btn" onclick="switchTab('team', this)">👥 فريق البحث والمعلومات</button>
+    </nav>
 
-    <div class="main-panel">
-      <div class="card">
-        <h3>مخطط موجة أصوات القلب الفوري (Real-Time PCG Waveform)</h3>
-        <canvas id="pcgCanvas" width="700" height="240"></canvas>
-        <div class="controls">
-          <button class="active" onclick="setMode('normal', this)">نبض طبيعي (Normal S1-S2)</button>
-          <button onclick="setMode('murmur', this)">نفخة قلبية (Systolic Murmur)</button>
-          <button onclick="setMode('arrhythmia', this)">تسارع واضطراب (Tachycardia)</button>
-          <button onclick="toggleStream()" id="pauseBtn">إيقاف البث مؤقتاً</button>
+    <!-- TAB 1: LIVE DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="card-title"><span>معدل نبضات القلب</span><span>❤️ BPM</span></div>
+          <div class="card-val" id="kpiBpm">74 BPM</div>
+          <div class="card-sub" id="kpiState">S1 / S2 طبيعي (20 - 150 Hz)</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>زمن التأخير الشبكي</span><span>⚡ QoS</span></div>
+          <div class="card-val" id="kpiLatency">11 ms</div>
+          <div class="card-sub">DSCP EF (46) - أولوية قصوى</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>معدل أخذ العينات</span><span>🎙️ ADC</span></div>
+          <div class="card-val">4,000 Hz</div>
+          <div class="card-sub">16-bit PCM | Bandpass 20-500Hz</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>سلامة الحزم والتشفير</span><span>🔒 Security</span></div>
+          <div class="card-val" id="kpiLoss">0.0% Loss</div>
+          <div class="card-sub" id="kpiThroughput">64 kbps | AES-256-GCM</div>
         </div>
       </div>
 
-      <div class="card">
-        <h3>سجل حزم الشبكة (IT Telemetry Log)</h3>
-        <div class="log-box" id="logBox"></div>
-      </div>
-    </div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>راسم موجة أصوات القلب الفوري (Real-Time Phonocardiogram)</span>
+            <span id="modeTag" style="color: var(--primary); font-weight: 700;">وضع: نبض طبيعي</span>
+          </div>
+          <canvas id="pcgCanvas" width="760" height="260"></canvas>
+          <div class="controls">
+            <button class="btn active" onclick="setSignalMode('normal', this)">نبض طبيعي (S1-S2)</button>
+            <button class="btn" onclick="setSignalMode('murmur', this)">نفخة قلبية (Murmur)</button>
+            <button class="btn" onclick="setSignalMode('tachy', this)">تسارع نبض (Tachycardia)</button>
+            <button class="btn btn-audio" id="audioBtn" onclick="toggleAudio()">🔊 تفعيل صوت النبض</button>
+            <button class="btn btn-danger" onclick="simulateCongestion()">⚠️ محاكاة ازدحام شبكة</button>
+            <button class="btn" id="pauseBtn" onclick="toggleRunning()">⏸ إيقاف مؤقت</button>
+          </div>
+        </div>
 
-    <div class="team">
-      <div><strong>إعداد فريق البحث:</strong> <span>Jaafar Saif</span> • <span>Fatima Muhammad</span> • <span>Zahra Faiq</span> • <span>Ghadeer Aqeel</span></div>
-      <div>قسم الشبكات وتكنولوجيا المعلومات (IT) × هندسة الطب الحياتي</div>
-    </div>
+        <div class="card">
+          <div class="card-title">
+            <span>سجل حزم الشبكة (IT Telemetry Log)</span>
+            <button class="btn" style="padding: 2px 8px; font-size: 0.75rem;" onclick="clearLogs()">مسح</button>
+          </div>
+          <div class="log-box" id="telemetryLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE TOPOLOGY -->
+    <section id="tab-topology" class="tab-content">
+      <div class="report-section">
+        <h2>مخطط تدفق البيانات من المريض إلى خادم المستشفى (اضغط على أي مرحلة لعرض التفاصيل)</h2>
+        <div class="topo-flow">
+          <div class="node-box selected" onclick="selectNode(0, this)">
+            <div class="node-icon">🩺</div>
+            <div class="node-title">1. Electronic Stethoscope</div>
+            <div class="node-sub">التقاط الإشارة الصوتية و ADC</div>
+          </div>
+          <div class="node-box" onclick="selectNode(1, this)">
+            <div class="node-icon">🔀</div>
+            <div class="node-title">2. IoMT Edge &amp; VLAN 120</div>
+            <div class="node-sub">عزل الشبكة وتطبيق QoS</div>
+          </div>
+          <div class="node-box" onclick="selectNode(2, this)">
+            <div class="node-icon">🛡️</div>
+            <div class="node-title">3. Security &amp; Firewall</div>
+            <div class="node-sub">تشفير TLS 1.3 والتحقق</div>
+          </div>
+          <div class="node-box" onclick="selectNode(3, this)">
+            <div class="node-icon">🏥</div>
+            <div class="node-title">4. HL7 FHIR &amp; EHR Server</div>
+            <div class="node-sub">التخزين والتحليل السريري</div>
+          </div>
+        </div>
+
+        <div class="node-detail-panel" id="nodeDetail">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FULL TECHNICAL REPORT -->
+    <section id="tab-report" class="tab-content">
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+        <button class="btn active" onclick="window.print()">🖨️ طباعة التقرير / حفظ كـ PDF</button>
+      </div>
+
+      <div class="report-section">
+        <h2>1. الملخص التنفيذي والمقدمة (Executive Summary)</h2>
+        <p>
+          يمثل تخطيط أصوات القلب (<strong>Phonocardiography - PCG</strong>) تقنية تشخيصية غير جراحية تلتقط الاهتزازات الصوتية الناتجة عن انغلاق صمامات القلب وتدفق الدم. ومع التحول الرقمي نحو <strong>إنترنت الأشياء الطبية (IoMT)</strong>، يصبح ربط أجهزة السماعات الرقمية بالبنية التحتية لشبكات تكنولوجيا المعلومات (<strong>IT Network Infrastructure</strong>) ضرورة أساسية لتمكين المراقبة عن بُعد، التشخيص المبكر للنفخات القلبية، وأرشفة البيانات في السجلات الصحية الإلكترونية (EHR).
+        </p>
+      </div>
+
+      <div class="report-section">
+        <h2>2. الخصائص الفيزيائية والترددية لإشارة PCG</h2>
+        <p>تتطلب الإشارة الصوتية للقلب معالجة دقيقة عبر مرشحات تمرير النطاق (Bandpass Filters) لعزل الترددات القلبية عن الضوضاء التنفسية والمحيطية:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>المكون الصوتي</th>
+              <th>الوصف الفسيولوجي</th>
+              <th>النطاق الترددي (Hz)</th>
+              <th>الأهمية السريرية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>S1 (Lub)</strong></td>
+              <td>انغلاق الصمام التاجي وثلاثي الشرفات بداية الانقباض</td>
+              <td>10 – 140 Hz</td>
+              <td>تحديد بداية الدورة القلبية وقوة الانقباض</td>
+            </tr>
+            <tr>
+              <td><strong>S2 (Dub)</strong></td>
+              <td>انغلاق الصمام الأبهري والرئوي نهاية الانقباض</td>
+              <td>20 – 200 Hz</td>
+              <td>تقييم زمن الانقباض وضغط الشرايين</td>
+            </tr>
+            <tr>
+              <td><strong>S3 &amp; S4</strong></td>
+              <td>أصوات امتلاء البطينين (غالباً خافتة ومنخفضة التردد)</td>
+              <td>15 – 70 Hz</td>
+              <td>مؤشر مبكر لقصور القلب أو تصلب البطين</td>
+            </tr>
+            <tr>
+              <td><strong>Murmurs (النفخات)</strong></td>
+              <td>اضطراب تدفق الدم عبر الصمامات (تضيق أو ارتجاع)</td>
+              <td>150 – 600 Hz</td>
+              <td>تشخيص أمراض الصمامات القلبية بدقة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="report-section">
+        <h2>3. متطلبات البنية التحتية للشبكات (IT Network Architecture)</h2>
+        <h3>أ. عزل الشبكة (Network Segmentation &amp; VLANs)</h3>
+        <p>
+          يتم وضع جميع بوابات التقاط إشارات PCG ضمن شبكة محلية افتراضية مخصصة للأجهزة الطبية (<strong>Medical VLAN 120</strong>)، مع تطبيق قوائم التحكم بالوصول (ACLs) لمنع أي اتصال غير مصرح به من شبكات الزوار أو المكاتب الإدارية.
+        </p>
+
+        <h3>ب. جودة الخدمة (Quality of Service - QoS)</h3>
+        <p>
+          نظراً لحساسية البث الصوتي الطبي للتأخير، تُوسم حزم PCG بقيمة <strong>DSCP EF (46)</strong> لضمان عبورها عبر طوابير الأولوية القصوى (Priority Queuing) في الموجهات والمبدلات، مع الحفاظ على زمن تأخير أقل من <code>30 ms</code> ونسبة فقدان حزم شبه معدومة (<code>&lt; 0.1%</code>).
+        </p>
+
+        <h3>ج. التوافقية القياسية والأمن السيبراني (HL7 FHIR &amp; Zero Trust)</h3>
+        <p>
+          تُغلّف البيانات الصوتية وبيانات المريض ضمن حزم <strong>HL7 FHIR (Observation &amp; Media Resources)</strong> وتُنقل عبر قنوات مشفرة ببروتوكول <strong>TLS 1.3</strong> وتشفير <strong>AES-256</strong> لحماية خصوصية المرضى والامتثال لمعايير الأمن الصحي.
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEAM & PROJECT INFO -->
+    <section id="tab-team" class="tab-content">
+      <div class="report-section">
+        <h2>فريق البحث والإعداد (Research &amp; Engineering Team)</h2>
+        <p style="color: var(--muted);">مشروع متكامل في مجال دمج الهندسة الطبية الحيوية مع شبكات وتكنولوجيا المعلومات:</p>
+        <div class="team-grid">
+          <div class="member-card">
+            <div class="avatar">JS</div>
+            <h3 style="margin: 0 0 4px;">Jaafar Saif</h3>
+            <p style="margin: 0; color: var(--primary); font-size: 0.85rem;">جعفر سيف</p>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: var(--muted);">معمارية الشبكات، تطوير لوحة المحاكاة، وتكامل IoMT</p>
+          </div>
+          <div class="member-card">
+            <div class="avatar">FM</div>
+            <h3 style="margin: 0 0 4px;">Fatima Muhammad</h3>
+            <p style="margin: 0; color: var(--primary); font-size: 0.85rem;">فاطمة محمد</p>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: var(--muted);">تحليل إشارة PCG الرقمية والتوثيق العلمي</p>
+          </div>
+          <div class="member-card">
+            <div class="avatar">ZF</div>
+            <h3 style="margin: 0 0 4px;">Zahra Faiq</h3>
+            <p style="margin: 0; color: var(--primary); font-size: 0.85rem;">زهراء فائق</p>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: var(--muted);">معايير التوافقية الطبية HL7 FHIR وأمن البيانات</p>
+          </div>
+          <div class="member-card">
+            <div class="avatar">GA</div>
+            <h3 style="margin: 0 0 4px;">Ghadeer Aqeel</h3>
+            <p style="margin: 0; color: var(--primary); font-size: 0.85rem;">غدير عقيل</p>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: var(--muted);">جودة الخدمة QoS واختبار أداء النقل الشبكي</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Integration of Phonocardiography (PCG) with IT Network Infrastructure • Prepared by Jaafar Saif, Fatima Muhammad, Zahra Faiq &amp; Ghadeer Aqeel
+    </footer>
   </div>
 
   <script>
+    // --- Tab Navigation ---
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- Interactive Topology Data ---
+    const nodesData = [
+      {
+        title: "1. الحساس الصوتي الرقمي (Electronic Stethoscope & ADC)",
+        desc: "يلتقط الاهتزازات الصوتية من جدار الصدر بتردد أخذ عينات 4000 Hz ودقة 16-bit PCM، مع تطبيق مرشح رقمي (Bandpass 20–500 Hz) لإزالة ضوضاء التنفس والحركة قبل الإرسال.",
+        specs: "Protocol: I2S / BLE 5.2 | Sampling: 4 kHz | Bitrate: 64 kbps"
+      },
+      {
+        title: "2. بوابة الشبكة الطبية المعزولة (IoMT Edge & Medical VLAN 120)",
+        desc: "تربط السماعة الرقمية بشبكة المستشفى عبر VLAN معزولة تماماً (VLAN 120)، وتُطبق وسم جودة الخدمة DSCP EF (46) لإعطاء حزم الصوت أولوية فورية على حركة البيانات الاعتيادية.",
+        specs: "Subnet: 10.120.10.0/24 | QoS: DSCP EF (46) | Jitter: < 4 ms"
+      },
+      {
+        title: "3. بوابة الأمن السيبراني والتشفير (Zero-Trust Firewall & TLS 1.3)",
+        desc: "تفحص الحزم الصادرة وتمنع الوصول غير المصرح به، مع تشفير كامل للبيانات أثناء النقل باستخدام TLS 1.3 وخوارزمية AES-256-GCM لحماية سرية بيانات المريض.",
+        specs: "Encryption: TLS 1.3 / AES-256 | Auth: Mutual TLS (mTLS) Device Certs"
+      },
+      {
+        title: "4. خادم السجلات الطبية والتحليل (HL7 FHIR & EHR Integration)",
+        desc: "يستقبل التدفق الصوتي ويحوله إلى مورد قياسي (FHIR Observation & Media) ليتمكن الطبيب من الاستماع المباشر عن بُعد ومقارنة الموجات مع السجل المرضي.",
+        specs: "Standard: HL7 FHIR R4 | Storage: Encrypted DICOM / WAV Archive"
+      }
+    ];
+
+    function selectNode(idx, el) {
+      document.querySelectorAll('.node-box').forEach(n => n.classList.remove('selected'));
+      el.classList.add('selected');
+      const d = nodesData[idx];
+      document.getElementById('nodeDetail').innerHTML = `
+        <h3 style="margin-top:0; color: var(--primary);">${d.title}</h3>
+        <p style="margin-bottom:10px;">${d.desc}</p>
+        <div style="background:#070b14; padding:10px 14px; border-radius:8px; font-family:monospace; color:var(--accent); font-size:0.85rem; direction:ltr; text-align:left;">
+          ${d.specs}
+        </div>
+      `;
+    }
+    selectNode(0, document.querySelector('.node-box'));
+
+    // --- PCG Canvas Simulation & Web Audio Heartbeat ---
     const canvas = document.getElementById('pcgCanvas');
     const ctx = canvas.getContext('2d');
-    const logBox = document.getElementById('logBox');
+    const logEl = document.getElementById('telemetryLog');
 
-    let mode = 'normal';
-    let running = true;
+    let signalMode = 'normal';
+    let isRunning = true;
+    let audioEnabled = false;
+    let audioCtx = null;
     let phase = 0;
-    let seq = 1040;
-    const points = new Array(350).fill(0);
+    let pktSeq = 2400;
+    let congestionTimer = 0;
+    let lastBeatBucket = -1;
+    const buffer = new Array(380).fill(0);
 
-    function setMode(newMode, btn) {
-      mode = newMode;
-      document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+    function playHeartSound(type) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(type === 'S1' ? 58 : 76, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.09);
+        gain.gain.setValueAtTime(type === 'S1' ? 0.35 : 0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('audioBtn');
+      btn.textContent = audioEnabled ? '🔇 إيقاف صوت النبض' : '🔊 تفعيل صوت النبض';
+      btn.classList.toggle('on', audioEnabled);
+    }
+
+    function setSignalMode(mode, btn) {
+      signalMode = mode;
+      document.querySelectorAll('.controls .btn').forEach(b => {
+        if (!b.classList.contains('btn-audio') && !b.classList.contains('btn-danger') && b.id !== 'pauseBtn') {
+          b.classList.remove('active');
+        }
+      });
       btn.classList.add('active');
 
-      const bpmEl = document.getElementById('bpmVal');
-      const stateEl = document.getElementById('soundState');
+      const bpmEl = document.getElementById('kpiBpm');
+      const stateEl = document.getElementById('kpiState');
+      const tagEl = document.getElementById('modeTag');
+
       if (mode === 'normal') {
         bpmEl.textContent = '74 BPM';
         stateEl.textContent = 'S1 / S2 طبيعي (20 - 150 Hz)';
         stateEl.style.color = '#10b981';
+        tagEl.textContent = 'وضع: نبض طبيعي';
       } else if (mode === 'murmur') {
-        bpmEl.textContent = '86 BPM';
-        stateEl.textContent = 'تنبيه: ترددات عالية بين S1 و S2';
+        bpmEl.textContent = '88 BPM';
+        stateEl.textContent = 'تنبيه: نفخة انقباضية (150 - 500 Hz)';
         stateEl.style.color = '#f59e0b';
+        tagEl.textContent = 'وضع: نفخة قلبية';
       } else {
-        bpmEl.textContent = '128 BPM';
-        stateEl.textContent = 'تحذير: تسارع نبض غير منتظم';
+        bpmEl.textContent = '132 BPM';
+        stateEl.textContent = 'تحذير: تسارع نبض (Tachycardia)';
         stateEl.style.color = '#ef4444';
+        tagEl.textContent = 'وضع: تسارع نبض';
       }
     }
 
-    function toggleStream() {
-      running = !running;
-      document.getElementById('pauseBtn').textContent = running ? 'إيقاف البث مؤقتاً' : 'استئناف البث';
-      document.getElementById('connStatus').textContent = running
-        ? '● متصل بـ VLAN 120 (TLS 1.3 Active)'
-        : '❚❚ البث متوقف مؤقتاً (Standby)';
+    function simulateCongestion() {
+      congestionTimer = 4;
+      addLog('WARN', 'Traffic burst detected on Core Switch -> QoS DSCP EF prioritizing PCG stream');
     }
 
-    function generateSample(t) {
-      const speed = mode === 'arrhythmia' ? 1.75 : 1.0;
+    function toggleRunning() {
+      isRunning = !isRunning;
+      document.getElementById('pauseBtn').textContent = isRunning ? '▶ استئناف' : '⏸ إيقاف مؤقت';
+    }
+
+    function clearLogs() {
+      logEl.innerHTML = '';
+    }
+
+    function addLog(level, msg) {
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      const cls = level === 'OK' ? 'log-ok' : (level === 'WARN' ? 'log-warn' : 'log-err');
+      const time = new Date().toTimeString().split(' ')[0];
+      div.innerHTML = `<span style="color:#64748b">[${time}]</span> <span class="${cls}">[${level}]</span> ${msg}`;
+      logEl.prepend(div);
+      if (logEl.children.length > 35) logEl.removeChild(logEl.lastChild);
+    }
+
+    function computeSample(t) {
+      const speed = signalMode === 'tachy' ? 1.78 : (signalMode === 'murmur' ? 1.18 : 1.0);
       const cycle = (t * speed) % 100;
-      let val = (Math.random() - 0.5) * 2; // ضوضاء خلفية طفيفة
+      let y = (Math.random() - 0.5) * 2.2;
 
-      // الصوت الأول S1 (Lub)
-      if (cycle > 10 && cycle < 22) {
-        val += Math.sin(cycle * 2.4) * Math.exp(-Math.pow(cycle - 16, 2) / 12) * 75;
+      // S1 Sound
+      if (cycle >= 10 && cycle <= 22) {
+        if (Math.floor(t * speed / 100) !== lastBeatBucket && cycle < 13) {
+          lastBeatBucket = Math.floor(t * speed / 100);
+          playHeartSound('S1');
+          setTimeout(() => playHeartSound('S2'), signalMode === 'tachy' ? 190 : 310);
+        }
+        y += Math.sin(cycle * 2.5) * Math.exp(-Math.pow(cycle - 16, 2) / 11) * 82;
       }
-      // نفخة قلبية في حال اختيار Murmur
-      if (mode === 'murmur' && cycle >= 22 && cycle <= 42) {
-        val += (Math.random() - 0.5) * 34;
+
+      // Murmur turbulence
+      if (signalMode === 'murmur' && cycle > 22 && cycle < 43) {
+        y += (Math.random() - 0.5) * 38;
       }
-      // الصوت الثاني S2 (Dub)
-      if (cycle > 43 && cycle < 53) {
-        val += Math.sin(cycle * 3.1) * Math.exp(-Math.pow(cycle - 48, 2) / 8) * 55;
+
+      // S2 Sound
+      if (cycle >= 44 && cycle <= 54) {
+        y += Math.sin(cycle * 3.2) * Math.exp(-Math.pow(cycle - 49, 2) / 8) * 60;
       }
-      return val;
+
+      return y;
     }
 
-    function draw() {
-      if (running) {
-        phase += 1.2;
-        points.push(generateSample(phase));
-        points.shift();
+    function renderLoop() {
+      if (isRunning) {
+        phase += 1.25;
+        buffer.push(computeSample(phase));
+        buffer.shift();
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // رسم الشبكة الخلفية
-      ctx.strokeStyle = '#132038';
+      // Grid
+      ctx.strokeStyle = '#0f1c33';
       ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 35) {
+      for (let x = 0; x < canvas.width; x += 38) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
       }
-      for (let y = 0; y < canvas.height; y += 30) {
+      for (let y = 0; y < canvas.height; y += 32) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
       }
 
-      // رسم موجة PCG
+      // Waveform
+      const color = signalMode === 'normal' ? '#38bdf8' : (signalMode === 'murmur' ? '#f59e0b' : '#ef4444');
       ctx.beginPath();
-      ctx.strokeStyle = mode === 'normal' ? '#38bdf8' : (mode === 'murmur' ? '#f59e0b' : '#ef4444');
-      ctx.lineWidth = 2.2;
-      const step = canvas.width / points.length;
-      const midY = canvas.height / 2;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
 
-      points.forEach((p, i) => {
-        const x = i * step;
-        const y = midY - p;
-        if (i === 0) ctx.moveTo(x, y);
+      const step = canvas.width / buffer.length;
+      const mid = canvas.height / 2;
+      buffer.forEach((val, idx) => {
+        const x = idx * step;
+        const y = mid - val;
+        if (idx === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      requestAnimationFrame(draw);
+      requestAnimationFrame(renderLoop);
     }
 
-    // محاكاة إرسال الحزم الشبكية كل 1.5 ثانية
     setInterval(() => {
-      if (!running) return;
-      seq++;
-      const lat = Math.floor(8 + Math.random() * 7);
-      document.getElementById('latencyVal').textContent = lat + ' ms';
+      if (!isRunning) return;
+      pktSeq++;
+      let lat = Math.floor(9 + Math.random() * 6);
+      let loss = '0.0% Loss';
 
-      const line = document.createElement('div');
-      line.className = 'log-line';
-      const statusTag = mode === 'normal' ? 'OK' : 'ALERT';
-      line.textContent = `[PKT #${seq}] VLAN:120 -> FHIR-SRV | ${lat}ms | TLS1.3 | ${statusTag}`;
-      logBox.prepend(line);
-      if (logBox.children.length > 20) logBox.removeChild(logBox.lastChild);
+      if (congestionTimer > 0) {
+        congestionTimer--;
+        lat = Math.floor(21 + Math.random() * 7);
+        loss = '0.0% (QoS Protected)';
+      }
+
+      document.getElementById('kpiLatency').textContent = lat + ' ms';
+      document.getElementById('kpiLoss').textContent = loss;
+
+      const status = signalMode === 'normal' ? 'OK' : 'WARN';
+      addLog(status, `PKT#${pktSeq} VLAN:120 -> FHIR-GW | Latency:${lat}ms | DSCP:EF(46) | TLS1.3`);
     }, 1500);
 
-    draw();
+    addLog('OK', 'PCG-IoMT Telemetry Stream initialized on Medical VLAN 120');
+    renderLoop();
   </script>
 </body>
 </html>
